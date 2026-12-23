@@ -31,7 +31,8 @@ function claude-install-agent() {
   fi
 
   # Find the agent file
-  local agent_file=$(find "$repo_dir/categories" -type f -name "${agent_name}.md" ! -name "README.md" | head -n 1)
+  local agent_file
+  agent_file=$(find "$repo_dir/categories" -type f -name "${agent_name}.md" ! -name "README.md" | head -n 1)
 
   if [ -z "$agent_file" ]; then
     echo "Error: Agent '$agent_name' not found"

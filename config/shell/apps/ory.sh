@@ -6,6 +6,29 @@ function export-mcp-client() {
       >"$2-client.json"
 }
 
+function export-mcp-clients() {
+  if [[ $# -lt 2 ]]; then
+    echo "usage: export-mcp-clients <output-file> <clientId...>" >&2
+    return 1
+  fi
+
+  local output="$1"
+  shift
+  local total=$#
+  local id client
+
+  for id in "$@"; do
+    if client=$(ory get oauth2-client "$id" --format json 2>/dev/null); then
+      printf '%s' "$client" | jq -c 'del(.client_id, .client_secret, .client_secret_expires_at, .created_at, .updated_at, .jwks)'
+    else
+      echo "skipped $id (not found or request failed)" >&2
+    fi
+  done |
+    jq -s '.' >"$output"
+
+  echo "wrote $(jq 'length' "$output") of $total clients to $output" >&2
+}
+
 function export-company-mcp-clients() {
   if [[ -z "$1" ]]; then
     echo "usage: export-company-mcp-clients <companyEntityId> [output-file]" >&2

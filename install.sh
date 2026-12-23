@@ -52,7 +52,6 @@ link tmux.conf .tmux.conf
 link tmux.common.conf .tmux.common.conf
 link overmind.env .overmind.env
 link overmind.tmux.conf .overmind.tmux.conf
-link wezterm.lua .wezterm.lua
 
 # .config — symlink each subdirectory/file
 link config/brew .config/brew

@@ -43,4 +43,4 @@ if [ -n "$remaining" ]; then
   context_part=" ${ctx_color}ctx:${remaining}%\033[0m"
 fi
 
-printf "${dir_part}${branch_part}${model_part}${context_part}"
+printf '%b' "${dir_part}${branch_part}${model_part}${context_part}"

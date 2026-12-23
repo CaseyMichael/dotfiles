@@ -1,5 +1,5 @@
 # === General
-alias dup="PSHELL=zsh $HOME/Dev/dotfiles/script/install.sh"
+alias dup='$HOME/Developer/dotfiles/install.sh'
 
 case "$SHELL" in
 */zsh)
@@ -23,7 +23,10 @@ alias dev="cd ~/Developer/lattice"
 alias notes="cd ~/Developer/lattice-claude-memory/00_Inbox/"
 
 # === System
-alias mymac="system_profiler SPHardwareDataType | rg -i \"Model Identifier|Chip|Memory\" | awk '{\$1=\$1; print}' && echo -n 'OS: ' && sw_vers -productName | tr -d '\n' && echo -n ' ' && sw_vers -productVersion"
+mymac() {
+  system_profiler SPHardwareDataType | rg -i "Model Identifier|Chip|Memory" | awk '{$1=$1; print}' &&
+    printf 'OS: %s %s\n' "$(sw_vers -productName)" "$(sw_vers -productVersion)"
+}
 
 find-pid-by-port() {
   lsof -ti :"$1"
@@ -61,7 +64,7 @@ function dra() {
     return 1
   fi
 
-  defaults read com.alex35mil.$1
+  defaults read "com.alex35mil.$1"
 }
 
 function dda() {
@@ -70,7 +73,7 @@ function dda() {
     return 1
   fi
 
-  defaults delete com.alex35mil.$1
+  defaults delete "com.alex35mil.$1"
 }
 
 # === Files
@@ -101,16 +104,17 @@ function i() {
 
 # Creates a new directory and enters it
 function mkd() {
-  mkdir -p $@ && cd $_
+  mkdir -p "$@" && cd "$_" || return
 }
 
 # `o` with no arguments opens current folder in Finder,
 # otherwise selects given item in Finder
 function o() {
   if [[ $# -eq 0 ]]; then
-    open -R ./$(ls | sort -n | head -1)
+    set -- *
+    open -R "./$1"
   else
-    open -R $@
+    open -R "$@"
   fi
 }
 
@@ -134,7 +138,8 @@ function cleanup() {
 # Adds fingerprint to the filename
 function fingerprint() {
   local FILENAME=$1
-  local HASH=$(shasum -a 256 "$FILENAME" | awk '{print $1}' | xxd -r -p | base64 | head -c 10)
+  local HASH
+  HASH=$(shasum -a 256 "$FILENAME" | awk '{print $1}' | xxd -r -p | base64 | head -c 10)
 
   if [[ $FILENAME == *.* ]]; then
     local NEXT_FILENAME="${FILENAME%.*}-${HASH}.${FILENAME##*.}"
@@ -148,7 +153,7 @@ function fingerprint() {
 }
 
 # === Network
-alias hosts="sudo $EDITOR /etc/hosts"
+alias hosts='sudo $EDITOR /etc/hosts'
 alias publicip="dig +short myip.opendns.com @resolver1.opendns.com"
 alias localip="ipconfig getifaddr en0"
 
@@ -188,7 +193,7 @@ function p() {
   fi
 
   # Getting the protocol and the PID of the process listening on the specified port
-  read protocol pid <<<$(lsof -n -i:$1 | awk '/LISTEN/ {print $8, $2}' | head -1)
+  read -r protocol pid <<<"$(lsof -n -i:"$1" | awk '/LISTEN/ {print $8, $2}' | head -1)"
 
   if [ -z "$pid" ]; then
     echo "No process found listening on port $1"
@@ -198,10 +203,10 @@ function p() {
   # Getting the command and time from ps
   # etime = elapsed time since the process was started, in the form [[DD-]hh:]mm:ss
   # command = command with all its arguments as a string
-  read etime command <<<$(ps -p $pid -o etime=,command=)
+  read -r etime command <<<"$(ps -p "$pid" -o etime=,command=)"
 
   # Getting the working directory of the process
-  pwd=$(lsof -p $pid | awk '$4=="cwd" {print $9}')
+  pwd=$(lsof -p "$pid" | awk '$4=="cwd" {print $9}')
 
   echo "Port: $1"
   echo "Protocol: $protocol"
@@ -251,16 +256,18 @@ function gen-ssh() {
     return 1
   fi
 
-  ssh-keygen -t ed25519 -f ~/.ssh/$entry -C "$entry"
-  echo >>~/.ssh/config
-  echo "Host $entry" >>~/.ssh/config
-  echo " HostName $ip" >>~/.ssh/config
-  echo " User $user" >>~/.ssh/config
-  echo " ForwardAgent yes" >>~/.ssh/config
-  echo " PreferredAuthentications publickey" >>~/.ssh/config
-  echo " IdentityFile ~/.ssh/$entry" >>~/.ssh/config
-  echo " ServerAliveInterval 60" >>~/.ssh/config
-  echo " ServerAliveCountMax 2" >>~/.ssh/config
+  ssh-keygen -t ed25519 -f ~/.ssh/"$entry" -C "$entry"
+  {
+    echo
+    echo "Host $entry"
+    echo " HostName $ip"
+    echo " User $user"
+    echo " ForwardAgent yes"
+    echo " PreferredAuthentications publickey"
+    echo " IdentityFile ~/.ssh/$entry"
+    echo " ServerAliveInterval 60"
+    echo " ServerAliveCountMax 2"
+  } >>~/.ssh/config
 
   cat ~/.ssh/config
 }
@@ -275,7 +282,7 @@ function w() {
   if [[ $# -eq 0 ]]; then
     result=$(alias)
   else
-    result=$(alias | rg "^$@")
+    result=$(alias | rg "^$*")
   fi
 
   if [[ -z "$result" ]]; then

@@ -276,26 +276,92 @@
       "mcp__datadog__search_dora_events",
       "mcp__datadog__search_pr_insights",
       "mcp__datadog__list_synthetics_locations",
-      "mcp__lattice_slack__uploadFile"
+      "mcp__lattice_slack__uploadFile",
+      "mcp__courier__list_audit_events",
+      "mcp__courier__get_audit_event",
+      "mcp__courier__list_notifications",
+      "mcp__courier__get_notification",
+      "mcp__courier__get_notification_content",
+      "mcp__courier__get_notification_draft_content",
+      "mcp__courier__list_notification_versions",
+      "mcp__courier__list_notification_checks",
+      "mcp__courier__get_translation",
+      "mcp__langsmith__list_projects",
+      "mcp__langsmith__list_issues",
+      "mcp__langsmith__get_issues",
+      "mcp__depot__listGithubActionsJobs",
+      "mcp__depot__getGithubActionsJob",
+      "mcp__depot__getGithubActionsAnalytics",
+      "mcp__datadog__find_new_jumps",
+      "mcp__datadog__forecast_timeseries",
+      "mcp__datadog__get_external_provider_status",
+      "mcp__datadog__get_faulty_change_status",
+      "mcp__datadog__get_influential_tags",
+      "mcp__datadog__get_watchdog_story",
+      "mcp__datadog__search_watchdog_insights",
+      "mcp__datadog__search_watchdog_stories",
+      "mcp__datadog__update_jump_state",
+      "mcp__langsmith__list_workspaces",
+      "mcp__langsmith__get_issue",
+      "mcp__lattice_slack__getUserInfo",
+      "mcp__pganalyze__get_backend_counts",
+      "mcp__pganalyze__get_backend_details",
+      "mcp__pganalyze__get_backends",
+      "mcp__pganalyze__get_checkup_status",
+      "mcp__pganalyze__get_databases",
+      "mcp__pganalyze__get_index_selection",
+      "mcp__pganalyze__get_issues",
+      "mcp__pganalyze__get_postgres_settings",
+      "mcp__pganalyze__get_query_details",
+      "mcp__pganalyze__get_query_explain",
+      "mcp__pganalyze__get_query_explain_from_trace",
+      "mcp__pganalyze__get_query_explains",
+      "mcp__pganalyze__get_query_stats",
+      "mcp__pganalyze__get_server_details",
+      "mcp__pganalyze__get_table",
+      "mcp__pganalyze__get_table_stats",
+      "mcp__pganalyze__get_tables",
+      "mcp__pganalyze__list_servers",
+      "mcp__pganalyze__run_index_selection"
     ],
     "deny": [
       "Bash(aws:*)",
       "Bash(invoker:*)",
       "Bash(terraform:*)",
-      "Bash(terragrunt:*)"
+      "Bash(terragrunt:*)",
+      "Bash(gh pr ready:*)",
+      "Bash(git commit:* --no-verify:*)",
+      "Bash(git commit:* -n:*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)"
     ],
     "additionalDirectories": [
       "../infrastructure",
       "../lattice"
     ]
   },
-  "model": "opus",
   "disabledMcpjsonServers": [
     "datadog"
   ],
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_METRICS_PROTOCOL": "http/json",
+    "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT": "https://bounty-hunter.lattice.com/v1/metrics",
+    "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE": "delta",
+    "OTEL_METRICS_INCLUDE_SESSION_ID": "false",
+    "OTEL_METRICS_INCLUDE_ACCOUNT_UUID": "false",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_TRACES_EXPORTER": "none",
+    "OTEL_LOG_TOOL_DETAILS": "1",
+    "OTEL_EXPORTER_OTLP_LOGS_PROTOCOL": "http/json",
+    "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT": "https://bounty-hunter.lattice.com/v1/logs"
+  },
+  "model": "sonnet",
   "statusLine": {
     "type": "command",
-    "command": "bun run /Users/casey.peters/Developer/ccstatusline/src/ccstatusline.ts",
+    "command": "bun run $HOME/Developer/ccstatusline/src/ccstatusline.ts",
     "padding": 0,
     "refreshInterval": 10
   },
@@ -308,7 +374,8 @@
     "ponytail@ponytail": true,
     "github@claude-plugins-official": true,
     "datadog@claude-plugins-official": true,
-    "atlassian@claude-plugins-official": true
+    "atlassian@claude-plugins-official": true,
+    "postman@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
@@ -325,5 +392,10 @@
     }
   },
   "effortLevel": "medium",
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "editorMode": "vim"
 }

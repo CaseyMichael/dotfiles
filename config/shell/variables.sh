@@ -10,7 +10,8 @@ export HOMEBREW_NO_AUTO_UPDATE=1
 
 export USE_DATADOG_MCP=true
 
-export SDKROOT=$(xcrun --show-sdk-path)
+SDKROOT=$(xcrun --show-sdk-path)
+export SDKROOT
 
 export CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude"
 

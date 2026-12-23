@@ -4,7 +4,7 @@ Map the failing/slow span to `file:line` pointers in the user's lattice checkout
 
 ## Search target
 
-**`/Users/casey.peters/Developer/lattice` only.** No fallback to other repos. If not found here, the investigation fails the link step and stops.
+**`~/Developer/lattice` only.** No fallback to other repos. If not found here, the investigation fails the link step and stops.
 
 ## Steps
 
@@ -18,7 +18,7 @@ Map the failing/slow span to `file:line` pointers in the user's lattice checkout
 3. **Grep lattice.** Use ripgrep:
 
    ```bash
-   rg -n --max-count 20 '<needle>' /Users/casey.peters/Developer/lattice
+   rg -n --max-count 20 '<needle>' ~/Developer/lattice
    ```
 
    For function names, also try the language-appropriate definition pattern (e.g., `def <name>\(`, `function <name>\(`, `<name>\s*=.*=>`).

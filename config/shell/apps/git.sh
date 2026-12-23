@@ -56,14 +56,17 @@ function git-prune-merged() {
     <(echo "$local_branches" | sort) \
     <(echo "$remote_branches" | sort))
 
-  # Source 2: branches with a merged PR on GitHub
-  echo "Checking merged PRs on GitHub..."
-  local merged_on_github
-  merged_on_github=$(gh pr list --state merged --limit 500 --json headRefName --jq '.[].headRefName' 2>/dev/null)
-  local github_merged_branches
-  github_merged_branches=$(comm -12 \
-    <(echo "$local_branches" | sort) \
-    <(echo "$merged_on_github" | sort))
+  # Source 2: branches whose PRs are all merged or closed (none open)
+  echo "Checking PR state on GitHub..."
+  local github_merged_branches=""
+  local candidate pr_states
+  while IFS= read -r candidate; do
+    [[ -z "$candidate" ]] && continue
+    pr_states=$(gh pr list --state all --head "$candidate" --json state --jq '.[].state' 2>/dev/null)
+    if [[ -n "$pr_states" ]] && ! grep -q '^OPEN$' <<< "$pr_states"; then
+      github_merged_branches+="$candidate"$'\n'
+    fi
+  done <<< "$local_branches"
 
   local merged_branches
   merged_branches=$(
@@ -78,7 +81,7 @@ function git-prune-merged() {
   fi
 
   echo ""
-  echo "Branches merged into origin/$default_branch:"
+  echo "Dead branches (merged, closed, or gone from origin):"
   while IFS= read -r branch; do
     local wt="${worktree_for_branch[$branch]:-}"
     if [[ -n "$wt" && "$wt" != "$main_worktree_path" ]]; then
@@ -95,7 +98,9 @@ function git-prune-merged() {
   fi
 
   echo ""
-  read -r "confirm?Delete all of the above? [y/N] "
+  local confirm
+  printf "Delete all of the above? [y/N] "
+  read -r confirm
   [[ "$confirm" =~ ^[Yy]$ ]] || { echo "Aborted."; return 0; }
 
   while IFS= read -r branch; do
@@ -104,14 +109,16 @@ function git-prune-merged() {
     # Remove the worktree first if it's a linked worktree (not the main one)
     if [[ -n "$wt" && "$wt" != "$main_worktree_path" ]]; then
       echo "Removing worktree: $branch"
-      wt remove "$branch"
+      wt remove --foreground --force --force-delete "$branch"
       # Prune stale worktree refs so git allows deleting the branch
       git worktree prune
     fi
 
     # Safe to force-delete since we already verified the branch is merged
-    echo "Deleting branch: $branch"
-    git branch -D "$branch"
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      echo "Deleting branch: $branch"
+      git branch -D "$branch"
+    fi
   done <<< "$merged_branches"
 
   echo "Done."

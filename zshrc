@@ -19,7 +19,7 @@ for f in ~/.config/shell/apps/*.sh; do
 done
 
 # pnpm
-export PNPM_HOME="/Users/casey/.local/share/pnpm"
+export PNPM_HOME="$HOME/.local/share/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
@@ -29,14 +29,16 @@ esac
 # Worktrunk shell autocomplete
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
-USE_DATADOG_MCP=true
-
 export DEVPLAT_USE_ANTHROPIC_CLAUDE_CODE_AUTH=true
 
 # Inserted by de2 installer
 [ -f ~/.lattice-magic-zsh ] && source ~/.lattice-magic-zsh
 
-. "$HOME/.local/share/../bin/env"
+export PATH="$HOME/.local/bin:$PATH"
 
-# Added by Teamwork Graph CLI installer
-export PATH="/Users/casey.peters/.local/bin:$PATH"
+# bun completions
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"

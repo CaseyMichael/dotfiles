@@ -15,10 +15,10 @@ typeset -U path cdpath fpath manpath
 # ------------------------------------------
 
 fpath+=(
-    $XDG_CONFIG_HOME/shell/zsh/completions
-    $HOMEBREW_PREFIX/share/zsh/site-functions
-    $HOMEBREW_PREFIX/share/zsh/$ZSH_VERSION/functions
-    $HOMEBREW_PREFIX/share/zsh/vendor-completions
+    "$XDG_CONFIG_HOME/shell/zsh/completions"
+    "$HOMEBREW_PREFIX/share/zsh/site-functions"
+    "$HOMEBREW_PREFIX/share/zsh/$ZSH_VERSION/functions"
+    "$HOMEBREW_PREFIX/share/zsh/vendor-completions"
 )
 # ------------------------------------------
 # `fpath` is a special array in zsh that specifies directories to search
@@ -28,7 +28,7 @@ fpath+=(
 
 #unalias run-help
 autoload run-help
-HELPDIR="$HOMEBREW_PREFIX/share/zsh/$ZSH_VERSION/help"
+export HELPDIR="$HOMEBREW_PREFIX/share/zsh/$ZSH_VERSION/help"
 alias help=run-help
 # ------------------------------------------
 # Loads help modules provided by zsh and aliases `run-help` to `help`.
@@ -125,7 +125,7 @@ zstyle ':completion:*' group-name ''
 # categorical headers.
 # ------------------------------------------
 
-zstyle ':completion:*' list-colors ${(s.:.)LSCOLORS}
+zstyle ':completion:*' list-colors "$LSCOLORS"
 # ------------------------------------------
 # - `list-colors`: This style is used to define the colors in which items in the
 #   completion list are displayed, based on their file type or other attributes.
@@ -208,7 +208,7 @@ HISTSIZE="10000"
 # for newer commands.
 # ------------------------------------------
 
-SAVEHIST="10000"
+export SAVEHIST="10000"
 # ------------------------------------------
 # Setting `SAVEHIST="10000"` means that when you close or exit your zsh session,
 # the last 10,000 commands from your command history will be saved to the
